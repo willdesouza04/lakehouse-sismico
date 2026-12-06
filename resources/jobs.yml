@@ -1,0 +1,37 @@
+resources:
+  jobs:
+    bronze_ingestion_job:
+      name: Bronze Layer - Data Ingestion
+      description: Ingests raw data into bronze layer
+      tasks:
+        - task_key: bronze_ingestao
+          notebook_task:
+            notebook_path: ${workspace.root_path}/src/bronze/bronze_ingestao
+          new_cluster:
+            spark_version: ${var.spark_version}
+            node_type_id: ${var.node_type_id}
+            num_workers: 2
+
+    silver_transformation_job:
+      name: Silver Layer - Data Transformation
+      description: Transforms and cleanses data for the silver layer
+      tasks:
+        - task_key: silver_transformation
+          notebook_task:
+            notebook_path: ${workspace.root_path}/src/silver/03_silver
+          new_cluster:
+            spark_version: ${var.spark_version}
+            node_type_id: ${var.node_type_id}
+            num_workers: 2
+
+    gold_aggregation_job:
+      name: Gold Layer - Business Aggregation
+      description: Creates business-ready aggregations in the gold layer
+      tasks:
+        - task_key: gold_aggregation
+          notebook_task:
+            notebook_path: ${workspace.root_path}/src/gold/04_gold
+          new_cluster:
+            spark_version: ${var.spark_version}
+            node_type_id: ${var.node_type_id}
+            num_workers: 2
