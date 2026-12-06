@@ -6,7 +6,7 @@ resources:
       tasks:
         - task_key: bronze_ingestao
           notebook_task:
-            notebook_path: ${workspace.root_path}/src/bronze/bronze_ingestao
+            notebook_path: /Workspace/Users/${workspace.current_user.userName}/${bundle.name}/src/bronze/bronze_ingestao
           serverless_compute: true
 
     silver_transformation_job:
@@ -15,7 +15,7 @@ resources:
       tasks:
         - task_key: silver_transformation
           notebook_task:
-            notebook_path: ${workspace.root_path}/src/silver/03_silver
+            notebook_path: /Workspace/Users/${workspace.current_user.userName}/${bundle.name}/src/silver/03_silver
           serverless_compute: true
 
     gold_aggregation_job:
@@ -24,5 +24,5 @@ resources:
       tasks:
         - task_key: gold_aggregation
           notebook_task:
-            notebook_path: ${workspace.root_path}/src/gold/04_gold
+            notebook_path: /Workspace/Users/${workspace.current_user.userName}/${bundle.name}/src/gold/04_gold
           serverless_compute: true
