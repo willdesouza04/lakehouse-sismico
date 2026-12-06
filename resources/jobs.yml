@@ -1,28 +1,44 @@
 resources:
   jobs:
-    bronze_ingestion_job:
-      name: Bronze Layer - Data Ingestion
-      description: Ingests raw data into bronze layer
+    pipeline_terremotos:
+      name: pipeline_terremotos
+      max_concurrent_runs: 1
+      parameters:
+        - name: ano
+          default: "2025"
+        - name: extrair
+          default: "nao"
       tasks:
-        - task_key: bronze_ingestao
+        - task_key: bronze_usgs
           notebook_task:
-            notebook_path: /Workspace/Users/${workspace.current_user.userName}/${bundle.name}/src/bronze/bronze_ingestao
+            notebook_path: /Workspace/Users/willdesouza04@gmail.com/lakehouse-sismico/src/bronze/bronze_ingestao
+            base_parameters:
+              fonte: usgs
+          serverless_compute: true
+        - task_key: bronze_emsc
+          notebook_task:
+            notebook_path: /Workspace/Users/willdesouza04@gmail.com/lakehouse-sismico/src/bronze/bronze_ingestao
+            base_parameters:
+              fonte: emsc
           serverless_compute: true
 
-    silver_transformation_job:
-      name: Silver Layer - Data Transformation
-      description: Transforms and cleanses data for the silver layer
-      tasks:
-        - task_key: silver_transformation
+        - task_key: silver_usgs
+          depends_on: [{ task_key: bronze_usgs }]
           notebook_task:
-            notebook_path: /Workspace/Users/${workspace.current_user.userName}/${bundle.name}/src/silver/03_silver
+            notebook_path: /Workspace/Users/willdesouza04@gmail.com/lakehouse-sismico/src/silver/03_silver
+            base_parameters:
+              fonte: usgs
+          serverless_compute: true
+        - task_key: silver_emsc
+          depends_on: [{ task_key: bronze_emsc }, { task_key: silver_usgs }]
+          notebook_task:
+            notebook_path: /Workspace/Users/willdesouza04@gmail.com/lakehouse-sismico/src/silver/03_silver
+            base_parameters:
+              fonte: emsc
           serverless_compute: true
 
-    gold_aggregation_job:
-      name: Gold Layer - Business Aggregation
-      description: Creates business-ready aggregations in the gold layer
-      tasks:
-        - task_key: gold_aggregation
+        - task_key: gold
+          depends_on: [{ task_key: silver_emsc }]
           notebook_task:
-            notebook_path: /Workspace/Users/${workspace.current_user.userName}/${bundle.name}/src/gold/04_gold
+            notebook_path: /Workspace/Users/willdesouza04@gmail.com/lakehouse-sismico/src/gold/04_gold
           serverless_compute: true
